@@ -1,0 +1,25 @@
+# =============================================================================
+# .gitignore — dotfiles repo
+# =============================================================================
+
+# Machine-specific Fish overrides — contains secrets, never committed
+local.fish
+
+# chezmoi local config — contains name/email and machine-specific data
+.chezmoidata.toml
+.chezmoi.toml.tmpl
+
+# Environment files
+.env
+*.env
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor noise
+.vscode/
+.idea/
+*.swp
+*~

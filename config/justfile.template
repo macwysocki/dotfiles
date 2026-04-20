@@ -1,0 +1,169 @@
+# =============================================================================
+# justfile — project task runner
+# Usage: just <recipe>
+#        just          (lists all recipes)
+# Requires: https://github.com/casey/just
+# =============================================================================
+
+# Show available recipes by default
+default:
+    @just --list
+
+# ── Detection helpers ─────────────────────────────────────────────────────────
+
+# Detect if running on Windows (bare or WSL)
+IS_WINDOWS := if os() == "windows" { "true" } else { "false" }
+IS_WSL := `if [ -f /proc/sys/fs/binfmt_misc/WSLInterop ]; then echo true; else echo false; fi` # linux/wsl only
+
+# ── Dev ───────────────────────────────────────────────────────────────────────
+
+# Start everything for development (API + frontend in parallel)
+dev:
+    just --justfile {{justfile()}} api & just --justfile {{justfile()}} frontend
+
+# Start the ASP.NET API with hot reload
+api:
+    dotnet watch run --project src/MyApp.Api
+
+# Start the Vite frontend dev server
+frontend:
+    cd client && npm run dev
+
+# Start API + frontend + any background services (docker compose)
+dev-full:
+    docker compose up -d          # background services (DB, Redis, etc.)
+    just dev
+
+# ── Build ─────────────────────────────────────────────────────────────────────
+
+# Build everything (cross-platform targets only)
+build:
+    dotnet build src/MyApp.sln
+    cd client && npm run build
+
+# Build the ASP.NET API only
+build-api:
+    dotnet build src/MyApp.Api
+
+# Build the frontend only
+build-frontend:
+    cd client && npm run build
+
+# Build and publish API for production
+publish-api:
+    dotnet publish src/MyApp.Api -c Release -o ./publish/api
+
+# Build the Electron app (cross-platform)
+build-electron:
+    cd src/MyApp.Desktop.Electron && npm run build
+
+# Build the WPF app — Windows only
+build-wpf:
+    #!/usr/bin/env sh
+    if [ "{{IS_WINDOWS}}" = "false" ] && [ "{{IS_WSL}}" = "true" ]; then
+        echo "⚠ WPF requires Windows. Run 'just build-wpf' in a Windows terminal, not WSL."
+        exit 0
+    fi
+    dotnet build src/MyApp.Desktop.Wpf -c Release
+
+# ── Test ──────────────────────────────────────────────────────────────────────
+
+# Run all tests
+test:
+    dotnet test src/MyApp.sln --logger "console;verbosity=minimal"
+
+# Run backend tests only
+test-api:
+    dotnet test src/MyApp.Tests
+
+# Run frontend tests
+test-frontend:
+    cd client && npm run test
+
+# Run tests in watch mode
+test-watch:
+    dotnet watch test --project src/MyApp.Tests
+
+# ── Frontend tooling ──────────────────────────────────────────────────────────
+
+# Install frontend dependencies
+npm-install:
+    cd client && npm install
+
+# Type-check the frontend
+typecheck:
+    cd client && npm run typecheck
+
+# Lint frontend
+lint:
+    cd client && npm run lint
+
+# Format frontend
+format:
+    cd client && npm run format
+
+# ── Database ──────────────────────────────────────────────────────────────────
+
+# Apply EF Core migrations
+db-migrate:
+    dotnet ef database update --project src/MyApp.Api
+
+# Add a new EF Core migration
+db-add NAME:
+    dotnet ef migrations add {{NAME}} --project src/MyApp.Api
+
+# Drop and recreate the database
+db-reset:
+    dotnet ef database drop --force --project src/MyApp.Api
+    dotnet ef database update --project src/MyApp.Api
+
+# ── Docker / services ─────────────────────────────────────────────────────────
+
+# Start background services only (DB, Redis, etc.)
+services-up:
+    docker compose up -d
+
+# Stop background services
+services-down:
+    docker compose down
+
+# View service logs
+services-logs:
+    docker compose logs -f
+
+# ── Utilities ─────────────────────────────────────────────────────────────────
+
+# Restore all dependencies (.NET + npm)
+restore:
+    dotnet restore src/MyApp.sln
+    cd client && npm install
+
+# Clean all build artifacts
+clean:
+    dotnet clean src/MyApp.sln
+    rm -rf client/dist
+    rm -rf publish/
+
+# Update dotfiles / workspace tooling
+update-dotfiles:
+    chezmoi update
+
+# Install current sprint packages
+install-current:
+    #!/usr/bin/env sh
+    if [ "{{IS_WINDOWS}}" = "true" ]; then
+        powershell -File "$(chezmoi source-path)/install/install-profile.ps1" current
+    else
+        bash "$(chezmoi source-path)/install/install-profile.sh" current
+    fi
+
+# Show current tool versions
+versions:
+    @echo "dotnet: $(dotnet --version)"
+    @echo "node:   $(node --version)"
+    @echo "npm:    $(npm --version)"
+    @echo "rust:   $(rustc --version)"
+    @echo "cargo:  $(cargo --version)"
+    @echo "docker: $(docker --version)"
+    @echo "just:   $(just --version)"
+    @echo "git:    $(git --version)"

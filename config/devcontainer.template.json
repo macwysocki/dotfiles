@@ -1,0 +1,87 @@
+{
+  // =============================================================================
+  // .devcontainer/devcontainer.json
+  // Per-project dev container — defines the exact environment for this repo.
+  // Requires: VS Code + Docker Desktop (or Docker Engine on Linux)
+  // =============================================================================
+  "name": "MyApp Dev",
+
+  // Base image: .NET 9 on Debian (slim). Change channel to match your project.
+  "image": "mcr.microsoft.com/devcontainers/dotnet:9.0",
+
+  // Additional features layered on top of the base image
+  "features": {
+    // Node via nvm (specify version or use "lts")
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "lts",
+      "nvmVersion": "latest"
+    },
+    // Rust via rustup
+    "ghcr.io/devcontainers/features/rust:1": {
+      "version": "latest",
+      "profile": "minimal"
+    },
+    // Docker-in-Docker (for running docker compose inside the container)
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    // GitHub CLI
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    // just (task runner)
+    "ghcr.io/devcontainers/features/common-utils:2": {}
+  },
+
+  // Mount the workspace — use a named volume for node_modules to avoid
+  // cross-OS performance issues (important on macOS and WSL)
+  "mounts": [
+    "source=myapp-node-modules,target=${containerWorkspaceFolder}/client/node_modules,type=volume"
+  ],
+
+  // Forward ports: API + Vite dev server
+  "forwardPorts": [5000, 5001, 5173],
+  "portsAttributes": {
+    "5000": { "label": "API (HTTP)",  "onAutoForward": "silent" },
+    "5001": { "label": "API (HTTPS)", "onAutoForward": "silent" },
+    "5173": { "label": "Vite (frontend)", "onAutoForward": "openBrowser" }
+  },
+
+  // Run after container is created — restore dependencies
+  "postCreateCommand": "dotnet restore && cd client && npm install && cargo install just",
+
+  // Environment variables available inside the container
+  "remoteEnv": {
+    "DOTNET_CLI_TELEMETRY_OPTOUT": "1",
+    "DOTNET_NOLOGO": "1",
+    "ASPNETCORE_ENVIRONMENT": "Development"
+  },
+
+  // VS Code extensions to install inside the container
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        // .NET
+        "ms-dotnettools.csdevkit",
+        "ms-dotnettools.csharp",
+        "ms-dotnettools.vscode-dotnet-runtime",
+        // Frontend
+        "esbenp.prettier-vscode",
+        "dbaeumer.vscode-eslint",
+        "bradlc.vscode-tailwindcss",
+        "antfu.vite",
+        // Rust
+        "rust-lang.rust-analyzer",
+        // General
+        "eamodio.gitlens",
+        "EditorConfig.EditorConfig",
+        "ms-azuretools.vscode-docker",
+        "tamasfe.even-better-toml"
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "[csharp]": {
+          "editor.defaultFormatter": "ms-dotnettools.csdevkit"
+        },
+        "dotnet.completion.showCompletionItemsFromUnimportedNamespaces": true
+      }
+    }
+  }
+}

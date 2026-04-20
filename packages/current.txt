@@ -1,0 +1,15 @@
+# =============================================================================
+# current.txt — active sprint / temporary tooling
+# Edit this file when you need extra tools for a sprint or project.
+# Commit and push — every machine picks it up with: just install-current
+#
+# Remove entries when the sprint ends. The tools stay installed on existing
+# machines but won't be installed on new ones.
+# =============================================================================
+
+# --- Example entries (remove/replace with your actual needs) ---
+
+# postman           # API testing GUI
+# azure-data-studio # DB browser for SQL Server
+# k9s               # Kubernetes TUI
+# terraform         # IaC

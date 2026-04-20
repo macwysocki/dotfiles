@@ -1,0 +1,25 @@
+# =============================================================================
+# core.txt — always installed by bootstrap on every machine
+# These are permanent dev tools, not project-specific
+# Format:  package-name   [# comment]
+# On Windows: winget IDs  |  On Linux: apt package names or cargo/npm globals
+# =============================================================================
+
+# --- Version control ---
+git
+
+# --- Shell tooling ---
+starship        # prompt
+bat             # better cat
+ripgrep         # better grep (rg)
+fd-find         # better find
+fzf             # fuzzy finder
+jq              # JSON processor
+
+# --- Task runner ---
+just
+
+# --- Runtimes (managed separately, listed here for reference) ---
+# .NET SDK    → installed via dotnet-install.sh / winget
+# Rust        → installed via rustup
+# Node        → installed via fnm

@@ -1,0 +1,20 @@
+# =============================================================================
+# local.fish — machine-specific overrides (NOT committed to dotfiles repo)
+# Place at: ~/.config/fish/local.fish
+#
+# Use this file for:
+#   - secrets / tokens (set -gx MY_TOKEN "...")
+#   - local PATH additions specific to this machine
+#   - work-specific config that varies between machines
+#
+# This file is git-ignored and managed separately from chezmoi.
+# Create it manually on each machine as needed.
+# =============================================================================
+
+# Examples (uncomment and fill in as needed):
+
+# set -gx GITHUB_TOKEN "ghp_..."
+# set -gx NPM_TOKEN "npm_..."
+# set -gx MY_COMPANY_API_KEY "..."
+
+# fish_add_path /opt/some-local-tool/bin
